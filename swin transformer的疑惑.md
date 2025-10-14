@@ -22,7 +22,7 @@ transformer框架是基于自然语言处理领域提出的，其核心的自注
 
 ![img](assets/a4f797e311d6c1f3f8642dacce656932.png)
 
-我一度以为patch partition和后续的patch merging只是通道数改变的区别，实则完全不同，前者是划分patch，后者是合并patch，或者说划分旧的window组成新的patch。
+我一度以为patch partition和后续的patch merging只是通道数改变的区别，实则完全不同，前者是划分patch，后者是合并patch，或者说划分旧的**合并块**组成新的patch。
 
  ![image-20251014124127186](assets/image-20251014124127186.png)
 
