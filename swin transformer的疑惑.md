@@ -4,7 +4,7 @@
 
 transformer框架是基于自然语言处理领域提出的，其核心的自注意力机制很难不被想到移用到cv领域，而对此初步尝试的模型vit便是基于patch作为token，将图像简单的划分为数个patch然后作为nlp的token，通过展平patch的像素点和rgb通道扩充维度，这样的尝试显然是有效的，但对于一张大分辨率图像来说，向量数过大必然造成计算困难，于是想到类似卷积的方法进行下采样。形成层次采样的架构
 
-![img](https://i-blog.csdnimg.cn/blog_migrate/2caf18bd1e2e15c320dfece80d44e00b.png)
+![img](assets/2caf18bd1e2e15c320dfece80d44e00b.png)
 
 对比之下，先对图像划分窗口，对每个窗口单独使用自注意力机制，这一步是大大减少计算量的关键步骤，而后通过类似卷积的下采样（patch merging）缩小特征图大小，再反复步骤最后得到想要结果，我认为这一步是减小计算量的核心。
 
@@ -20,19 +20,18 @@ transformer框架是基于自然语言处理领域提出的，其核心的自注
 
 前期一直绕晕的另一个点是没有理清像素点、patch和windows的关系，先看整体流程图
 
-![img](https://i-blog.csdnimg.cn/blog_migrate/a4f797e311d6c1f3f8642dacce656932.png)
+![img](assets/a4f797e311d6c1f3f8642dacce656932.png)
 
 我一度以为patch partition和后续的patch merging只是通道数改变的区别，实则完全不同，前者是划分patch，后者是合并patch，或者说划分旧的window组成新的patch。
 
- ![image-20251014124127186](C:\Users\28705\AppData\Roaming\Typora\typora-user-images\image-20251014124127186.png)
+ ![image-20251014124127186](assets/image-20251014124127186.png)
 
 在partition时还没有window的概念，在每一个patch的范围内展平像素点得到一个多维向量，从此以后**每个平面像素点不再代表像素点，而代表patch，一个多维向量**。
 
-![image-20251014124815466](C:\Users\28705\AppData\Roaming\Typora\typora-user-images\image-20251014124815466.png)
+![image-20251014124815466](assets/image-20251014124815466.png)
 
 而在merging步时同样需要完成类似展平的步骤，但这一步展平的不是像素点，而是**patch**，并且以2×2的**合并块**（图中写的是划分块，现在觉得叫合并块更合理）为单位，将合并块内的四个patch展平以及后续的压缩通道处理得到一个patch，此时原来相邻的四个合并块会在下一步merging时变成一个新的合并块。
 
 
 
 [^]: 而实际上上述过程都和移动窗口没有关系，移动窗口是做自注意力机制机制中的单位
-
